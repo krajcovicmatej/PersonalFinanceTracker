@@ -51,26 +51,41 @@ int main()
 
 
     // test transaction instances 
+
+/*
     Transaction* t1 = new Income(1, 100.0, "Test Transaction", "2026-08-06", categories[0], "Salary");
     Transaction* t2 = new Expense(2, 50.0, "Another Test Transaction", "2026-08-07", categories[1], false);
-
     t1->display();
     t2->display();
 
-std::cout << "\nID: "          << t1->getId()                    << "\n";
-std::cout << "Amount: "        << t1->getAmount()                << "\n";
-std::cout << "Description: "   << t1->getDescription()           << "\n";
-std::cout << "Date: "          << t1->getDate()                  << "\n";
-std::cout << "Category: "      << t1->getCategory().getName()    << "\n";
+    std::cout << "\nID: "          << t1->getId()                    << "\n";
+    std::cout << "Amount: "        << t1->getAmount()                << "\n";
+    std::cout << "Description: "   << t1->getDescription()           << "\n";
+    std::cout << "Date: "          << t1->getDate()                  << "\n";
+    std::cout << "Category: "      << t1->getCategory().getName()    << "\n";
 
-std::cout << "\nID: "          << t2->getId()                    << "\n";
-std::cout << "Amount: "        << t2->getAmount()                << "\n";
-std::cout << "Description: "   << t2->getDescription()           << "\n";
-std::cout << "Date: "          << t2->getDate()                  << "\n";
-std::cout << "Category: "      << t2->getCategory().getName()    << "\n";
+    std::cout << "\nID: "          << t2->getId()                    << "\n";
+    std::cout << "Amount: "        << t2->getAmount()                << "\n";
+    std::cout << "Description: "   << t2->getDescription()           << "\n";
+    std::cout << "Date: "          << t2->getDate()                  << "\n";
+    std::cout << "Category: "      << t2->getCategory().getName()    << "\n";
 
-delete t1;
-delete t2;
+    delete t1;
+    delete t2;
+*/
+
+
+std::vector<Transaction*> transactions;
+transactions.push_back(new Income(3, 200.0, "Freelance Project", "2026-08-08", categories[2], "Freelance"));
+transactions.push_back(new Expense(4, 30.0, "Groceries", "2026-08-09", categories[1], true));
+
+for (const auto& transaction : transactions) {
+    transaction->display();
+    std::cout << "Type: " << transaction->getType() << "\n";
+}
+
+delete transactions[0];
+delete transactions[1];
 
 
     return 0;

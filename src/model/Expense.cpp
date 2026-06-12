@@ -12,7 +12,7 @@
 
 Expense::Expense(int id, double amount, const std::string& description,
          const std::string& date, const Category& category,
-         bool isRecurring) : Transaction(id, amount, description, date, category), isRecurring(isRecurring) {};
+         bool isRecurring_) : Transaction(id, amount, description, date, category), isRecurring(isRecurring_) {};
 
 
 

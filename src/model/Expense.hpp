@@ -21,7 +21,7 @@ private:
 public:
     Expense(int id, double amount, const std::string& description,
             const std::string& date, const Category& category,
-            bool isRecurring);
+            bool isRecurring_);
 
     void display() const override;
     std::string getType() const override;
