@@ -84,8 +84,10 @@ for (const auto& transaction : transactions) {
     std::cout << "Type: " << transaction->getType() << "\n";
 }
 
-delete transactions[0];
-delete transactions[1];
+for (Transaction* t : transactions) {
+    delete t;
+}
+transactions.clear();
 
 
     return 0;
