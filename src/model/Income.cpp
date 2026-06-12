@@ -10,7 +10,7 @@
 
 Income::Income(int id, double amount, const std::string& description,
          const std::string& date, const Category& category,
-         const std::string& source) : Transaction(id,description,amount, date, category), source_(source) {};
+         const std::string& source) : Transaction(id, amount, description, date, category), source_(source) {};
 
 void Income::display() const {
     std::cout << "[INCOME] " << description << " | " << amount << " | " << date << " | Source: " << source_ << "\n";

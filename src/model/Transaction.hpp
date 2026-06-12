@@ -17,7 +17,7 @@ class Transaction
         std::string date;
         Category category;
 
-         Transaction(int id, const std::string& description, double amount, const std::string& date, const Category& category);
+         Transaction(int id, double amount, const std::string& description, const std::string& date, const Category& category);
 
 
     public:

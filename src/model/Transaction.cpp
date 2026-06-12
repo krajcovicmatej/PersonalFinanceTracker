@@ -11,7 +11,7 @@
 
 
 
-Transaction::Transaction(int id, const std::string& description, double amount, const std::string& date, const Category& category)
+Transaction::Transaction(int id, double amount, const std::string& description, const std::string& date, const Category& category)
     : id(id), description(description), amount(amount), date(date), category(category) {}
 
 int Transaction::getId() const

@@ -8,19 +8,21 @@
 
 #include "model/category.hpp"
 #include "model/Transaction.hpp"
+#include "model/Income.hpp"
+#include "model/Expense.hpp"
 #include <iostream>
 #include <vector>
 
 
-//test transaction class to test the abstract transaction class
+// test transaction class to test the abstract transaction class
 class TestTransaction : public Transaction {
 public:
-    TestTransaction(int id, const std::string& description, double amount,
+    TestTransaction(int id, double amount, const std::string& description,
                     const std::string& date, const Category& category)
-        : Transaction(id, description, amount, date, category) {}
+        : Transaction(id, amount, description, date, category) {}
 
     void display() const override {
-        std::cout << "[TEST] " << description << " | " << amount << " | " << date << "\n";
+        std::cout << "[TEST] " << getDescription() << " | " << getAmount() << " | " << getDate() << "\n";
     }
 
     std::string getType() const override {
@@ -47,24 +49,28 @@ int main()
     }
 
 
-    //test transaction class
-TestTransaction t1(1, "Test Transaction", 100.0, "2026-08-06", categories[0]);
-TestTransaction t2(2, "Another Test Transaction", 50.0, "2026-08-07", categories[1]);
 
-t1.display();
-t2.display();
+    // test transaction instances 
+    Transaction* t1 = new Income(1, 100.0, "Test Transaction", "2026-08-06", categories[0], "Salary");
+    Transaction* t2 = new Expense(2, 50.0, "Another Test Transaction", "2026-08-07", categories[1], false);
 
-std::cout << "\nID: "          << t1.getId()                    << "\n";
-std::cout << "Amount: "        << t1.getAmount()                << "\n";
-std::cout << "Description: "   << t1.getDescription()           << "\n";
-std::cout << "Date: "          << t1.getDate()                  << "\n";
-std::cout << "Category: "      << t1.getCategory().getName()    << "\n";
+    t1->display();
+    t2->display();
 
-std::cout << "\nID: "          << t2.getId()                    << "\n";
-std::cout << "Amount: "        << t2.getAmount()                << "\n";
-std::cout << "Description: "   << t2.getDescription()           << "\n";
-std::cout << "Date: "          << t2.getDate()                  << "\n";
-std::cout << "Category: "      << t2.getCategory().getName()    << "\n";
+std::cout << "\nID: "          << t1->getId()                    << "\n";
+std::cout << "Amount: "        << t1->getAmount()                << "\n";
+std::cout << "Description: "   << t1->getDescription()           << "\n";
+std::cout << "Date: "          << t1->getDate()                  << "\n";
+std::cout << "Category: "      << t1->getCategory().getName()    << "\n";
+
+std::cout << "\nID: "          << t2->getId()                    << "\n";
+std::cout << "Amount: "        << t2->getAmount()                << "\n";
+std::cout << "Description: "   << t2->getDescription()           << "\n";
+std::cout << "Date: "          << t2->getDate()                  << "\n";
+std::cout << "Category: "      << t2->getCategory().getName()    << "\n";
+
+delete t1;
+delete t2;
 
 
     return 0;
