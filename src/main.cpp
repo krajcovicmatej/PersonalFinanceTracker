@@ -10,6 +10,7 @@
 #include "model/Transaction.hpp"
 #include "model/Income.hpp"
 #include "model/Expense.hpp"
+#include "repo/TransactionRepository.hpp"
 #include <iostream>
 #include <vector>
 
@@ -34,21 +35,36 @@ public:
 
 int main()
 {
-
-
-    //test category class
     std::vector<Category> categories;
-
     categories.push_back(Category(1, "Work", "Red"));
     categories.push_back(Category(2, "Personal", "Blue"));
     categories.push_back(Category(3, "Hobby", "Green"));
+
+
+    //test category class
+   TransactionRepository repo;
+repo.add(new Income(1, 200.0, "Salary", "2026-06-13", categories[0], "Employer"));
+repo.add(new Expense(2, 50.0, "Groceries", "2026-06-13", categories[1], false));
+
+for (Transaction* t : repo.getAll()) {
+    t->display();
+}
+
+
+repo.saveToCSV("data/transactions.csv"); //when build is not in src folder, the data folder is in the root of the project
+
+bool removed = repo.remove(1);
+std::cout << "Removed: " << (removed ? "yes" : "no") << "\n";
+   
+   /*
+   
 
     for (const auto& category : categories)
     {
         category.display();
     }
 
-
+*/
 
     // test transaction instances 
 
