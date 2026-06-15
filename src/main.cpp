@@ -11,6 +11,7 @@
 #include "model/Income.hpp"
 #include "model/Expense.hpp"
 #include "repo/TransactionRepository.hpp"
+#include "service/FinanceService.hpp"
 #include <iostream>
 #include <vector>
 
@@ -35,10 +36,34 @@ public:
 
 int main()
 {
+
     std::vector<Category> categories;
     categories.push_back(Category(1, "Work", "Red"));
     categories.push_back(Category(2, "Personal", "Blue"));
     categories.push_back(Category(3, "Hobby", "Green"));
+
+
+    TransactionRepository repo;
+    FinanceService service(repo);
+
+    Category food(1, "Food", "red");
+    Category work(2, "Work", "green");
+
+    service.addIncome(200.0, "Salary", "2026-06-15", categories[0], "Employer");
+    service.addExpense(50.0, "Groceries", "2026-06-15", categories[1], false);
+    service.addExpense(500.0, "Rent",      "2026-06-15", categories[1], true);
+
+    std::cout << "Balance: "   << service.getBalance()      << "\n";
+    std::cout << "Income: "    << service.getTotalIncome()   << "\n";
+    std::cout << "Expenses: "  << service.getTotalExpenses() << "\n";
+
+    auto summary = service.getMonthlySummary();
+    for (const auto& entry : summary) {
+        std::cout << entry.first << ": " << entry.second << "\n";
+    }
+        
+    /*
+
 
 
     //test category class
@@ -56,6 +81,8 @@ repo.saveToCSV("data/transactions.csv"); //when build is not in src folder, the 
 bool removed = repo.remove(1);
 std::cout << "Removed: " << (removed ? "yes" : "no") << "\n";
    
+
+*/
    /*
    
 
