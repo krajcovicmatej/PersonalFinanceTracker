@@ -73,3 +73,11 @@ std::map<std::string, double> FinanceService::getMonthlySummary() const {
     }
     return monthlySummary;
 }
+
+std::vector<Transaction*> FinanceService::getAllTransactions() const {
+    return repo_.getAll();
+}
+
+void FinanceService::saveToCSV(const std::string& filename) const {
+    repo_.saveToCSV(filename);
+}

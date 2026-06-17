@@ -26,6 +26,8 @@ class FinanceService {
     double getBalance() const;
     double getTotalIncome() const;
     double getTotalExpenses() const;
+    void saveToCSV(const std::string& filename) const;
+    std::vector<Transaction*> getAllTransactions() const;
     std::vector<Transaction*> getByCategory(const std::string& categoryName) const;
     std::map<std::string, double> getMonthlySummary() const;
     

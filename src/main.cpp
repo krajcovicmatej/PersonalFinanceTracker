@@ -12,6 +12,7 @@
 #include "model/Expense.hpp"
 #include "repo/TransactionRepository.hpp"
 #include "service/FinanceService.hpp"
+#include "report/ReportGenerator.hpp"
 #include <iostream>
 #include <vector>
 
@@ -37,101 +38,181 @@ public:
 int main()
 {
 
-    std::vector<Category> categories;
-    categories.push_back(Category(1, "Work", "Red"));
-    categories.push_back(Category(2, "Personal", "Blue"));
-    categories.push_back(Category(3, "Hobby", "Green"));
 
 
+   // create service instance
     TransactionRepository repo;
     FinanceService service(repo);
+    ReportGenerator report(service);
 
-    Category food(1, "Food", "red");
-    Category work(2, "Work", "green");
+   // helper lambdas
+   auto addIncome = [&service]() {
+       double amount;
+       std::string description, date, categoryName, source;
 
-    service.addIncome(200.0, "Salary", "2026-06-15", categories[0], "Employer");
-    service.addExpense(50.0, "Groceries", "2026-06-15", categories[1], false);
-    service.addExpense(500.0, "Rent",      "2026-06-15", categories[1], true);
+       std::cout << "Enter amount: ";
+       std::cin >> amount;
+       std::cin.ignore(); // Ignore the newline character left in the buffer
 
-    std::cout << "Balance: "   << service.getBalance()      << "\n";
-    std::cout << "Income: "    << service.getTotalIncome()   << "\n";
-    std::cout << "Expenses: "  << service.getTotalExpenses() << "\n";
+       std::cout << "Enter description: ";
+       std::getline(std::cin, description);
 
-    auto summary = service.getMonthlySummary();
-    for (const auto& entry : summary) {
-        std::cout << entry.first << ": " << entry.second << "\n";
+       std::cout << "Enter date (YYYY-MM-DD): ";
+       std::getline(std::cin, date);        
+
+       std::cout << "Enter category name: ";
+       std::getline(std::cin, categoryName);
+
+       std::cout << "Enter source: ";
+       std::getline(std::cin, source);
+
+       Category category(1, categoryName, ""); // Assuming ID is 1 and color is empty for simplicity
+       service.addIncome(amount, description, date, category, source);
+   };
+
+   auto addExpense = [&service]() {
+       double amount;
+       std::string description, date, categoryName;
+       bool isRecurring;
+
+       std::cout << "Enter amount: ";
+       std::cin >> amount;
+       std::cin.ignore(); // Ignore the newline character left in the buffer
+
+       std::cout << "Enter description: ";
+       std::getline(std::cin, description);
+
+       std::cout << "Enter date (YYYY-MM-DD): ";
+       std::getline(std::cin, date);
+
+       std::cout << "Enter category name: ";
+       std::getline(std::cin, categoryName);
+
+       std::cout << "Is this expense recurring? (1 for Yes, 0 for No): ";
+       std::cin >> isRecurring;
+
+       Category category(1, categoryName, ""); // Assuming ID is 1 and color is empty for simplicity
+       service.addExpense(amount, description, date, category, isRecurring);
+   };
+
+   auto showSummary = [&service]() {
+       double totalIncome = service.getTotalIncome();
+       double totalExpenses = service.getTotalExpenses();
+       double balance = service.getBalance();
+
+       std::cout << "Total Income: " << totalIncome << "\n";
+       std::cout << "Total Expenses: " << totalExpenses << "\n";
+       std::cout << "Balance: " << balance << "\n";
+   };
+
+   auto showMonthlySummary = [&service]() {
+       auto monthlySummary = service.getMonthlySummary();
+       std::cout << "=== Monthly Summary ===\n";
+       for (const auto& entry : monthlySummary) {
+           std::cout << entry.first << ": " << entry.second << "\n";
+       }
+       std::cout << "=======================\n";
+   };
+
+   auto showByCategory = [&service]() {
+       std::string categoryName;
+       std::cout << "Enter category name: ";
+       std::getline(std::cin >> std::ws, categoryName);
+
+       auto transactions = service.getByCategory(categoryName);
+       std::cout << "=== Transactions in Category: " << categoryName << " ===\n";
+       for (const Transaction* t : transactions) {
+           t->display();
+       }
+       std::cout << "========================================\n";
+   };
+
+   auto showAllTransactions = [&service]() {
+       auto transactions = service.getAllTransactions();
+       std::cout << "=== All Transactions ===\n";
+       for (const Transaction* t : transactions) {
+           t->display();
+       }
+       std::cout << "========================\n";
+   };
+
+   auto saveTransactionsToCSV = [&service]() {
+       std::string filename;
+       std::cout << "Enter filename to save transactions (e.g., transactions.csv): ";
+       std::getline(std::cin >> std::ws, filename);
+
+       service.saveToCSV(filename);
+       std::cout << "Transactions saved to " << filename << "\n";
+   };
+
+   int choice = -1;
+   while (choice != 0) {
+        std::cout << "================================\n";
+        std::cout << "       FINANCE TRACKER\n";
+        std::cout << "================================\n";
+        std::cout << "1. Add Income\n";
+        std::cout << "2. Add Expense\n";
+        std::cout << "3. Show Summary\n";
+        std::cout << "4. Show Monthly Summary\n";
+        std::cout << "5. Show by Category\n";
+        std::cout << "6. Show All Transactions\n";
+        std::cout << "7. Save Transactions to CSV\n";
+        std::cout << "0. Exit\n";
+        std::cout << "================================\n";
+        std::cout << "Enter your choice: " << std::endl;
+
+        std::cin >> choice;
+        std::cin.ignore(); // Ignore the newline character left in the buffer
+
+        switch (choice) {
+            case 1:
+                std::cout << "Add Income selected.\n";
+                addIncome();
+                break;
+            case 2:
+                std::cout << "Add Expense selected.\n";
+                // Call the function to add expense
+                addExpense();
+                break;
+            case 3:
+                std::cout << "Show Summary selected.\n";
+                // Call the function to show summary
+                showSummary();
+                break;
+            case 4:
+                std::cout << "Show Monthly Summary selected.\n";
+                // Call the function to show monthly summary
+                showMonthlySummary();
+                break;
+            case 5:
+                std::cout << "Show by Category selected.\n";
+                // Call the function to show by category
+                showByCategory();
+                break;
+            case 6:
+                std::cout << "Show All Transactions selected.\n";
+                // Call the function to show all transactions
+                showAllTransactions();
+                break;
+            case 7:
+                std::cout << "Save Transactions to CSV selected.\n";
+                // Call the function to save transactions to CSV
+                saveTransactionsToCSV();
+                break;
+            case 0:
+                std::cout << "Exiting...\n";
+                break;
+            default:
+                std::cout << "Invalid choice. Please try again.\n";
+        }
+        if (choice != 0) {
+            std::cout << "Enter your choice: " << std::endl;
+        }
     }
-        
-    /*
 
 
 
-    //test category class
-   TransactionRepository repo;
-repo.add(new Income(1, 200.0, "Salary", "2026-06-13", categories[0], "Employer"));
-repo.add(new Expense(2, 50.0, "Groceries", "2026-06-13", categories[1], false));
-
-for (Transaction* t : repo.getAll()) {
-    t->display();
-}
-
-
-repo.saveToCSV("data/transactions.csv"); //when build is not in src folder, the data folder is in the root of the project
-
-bool removed = repo.remove(1);
-std::cout << "Removed: " << (removed ? "yes" : "no") << "\n";
-   
-
-*/
-   /*
-   
-
-    for (const auto& category : categories)
-    {
-        category.display();
-    }
-
-*/
-
-    // test transaction instances 
-
-/*
-    Transaction* t1 = new Income(1, 100.0, "Test Transaction", "2026-08-06", categories[0], "Salary");
-    Transaction* t2 = new Expense(2, 50.0, "Another Test Transaction", "2026-08-07", categories[1], false);
-    t1->display();
-    t2->display();
-
-    std::cout << "\nID: "          << t1->getId()                    << "\n";
-    std::cout << "Amount: "        << t1->getAmount()                << "\n";
-    std::cout << "Description: "   << t1->getDescription()           << "\n";
-    std::cout << "Date: "          << t1->getDate()                  << "\n";
-    std::cout << "Category: "      << t1->getCategory().getName()    << "\n";
-
-    std::cout << "\nID: "          << t2->getId()                    << "\n";
-    std::cout << "Amount: "        << t2->getAmount()                << "\n";
-    std::cout << "Description: "   << t2->getDescription()           << "\n";
-    std::cout << "Date: "          << t2->getDate()                  << "\n";
-    std::cout << "Category: "      << t2->getCategory().getName()    << "\n";
-
-    delete t1;
-    delete t2;
-*/
-
-
-std::vector<Transaction*> transactions;
-transactions.push_back(new Income(3, 200.0, "Freelance Project", "2026-08-08", categories[2], "Freelance"));
-transactions.push_back(new Expense(4, 30.0, "Groceries", "2026-08-09", categories[1], true));
-
-for (const auto& transaction : transactions) {
-    transaction->display();
-    std::cout << "Type: " << transaction->getType() << "\n";
-}
-
-for (Transaction* t : transactions) {
-    delete t;
-}
-transactions.clear();
-
+    
 
     return 0;
 }
